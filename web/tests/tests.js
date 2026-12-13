@@ -179,6 +179,25 @@ await test('solver: defaults avoid ingot↔nugget/block loops', () => {
   eq(left['minecraft:iron_nugget'], 7);
 });
 
+await test('solver: leftovers are whole items, chance outputs are listed apart', () => {
+  const pack = { id: 't', enabled: true, names: {}, tags: {}, icons: {}, recipes: [
+    { id: 't:crush', type: 'create:crushing', inputs: [{ id: 'minecraft:raw_gold', count: 1 }],
+      outputs: [{ id: 'create:crushed_gold', count: 1 }, { id: 'create:crushed_gold', count: 1, chance: 0.75 }, { id: 'create:xp', count: 1, chance: 0.1 }] },
+    { id: 't:shaft', type: 'minecraft:crafting_shaped', inputs: [{ id: 'create:alloy', count: 2 }], outputs: [{ id: 'create:shaft', count: 8 }] },
+  ] };
+  const reg = buildRegistry([pack]);
+  const res = solve(reg, [{ id: 'create:crushed_gold', count: 7 }, { id: 'create:shaft', count: 10 }], {});
+  const raw = Object.fromEntries(res.raw.map((r) => [r.id, r.amount]));
+  eq(raw['minecraft:raw_gold'], 4); // 7 / 1.75 expected per run
+  eq(raw['create:alloy'], 4);
+  eq(res.leftovers, [{ id: 'create:shaft', amount: 6 }]);
+  for (const l of res.leftovers) eq(Number.isInteger(l.amount), true);
+  const by = Object.fromEntries(res.byproducts.map((b) => [b.id, b]));
+  eq(by['create:xp'].max, 4);
+  near(by['create:xp'].expected, 0.4);
+  eq(by['create:crushed_gold'].max, 1); // 4 sure + up to 4 extra, 7 needed
+});
+
 await test('solver: overrides change the path (andesite via compacting)', () => {
   const reg = buildRegistry([{ ...STARTER_PACK, enabled: true }]);
   const res = solve(reg, [{ id: 'minecraft:andesite', count: 4 }], { 'minecraft:andesite': 'demo:andesite_from_flint' });
