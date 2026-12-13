@@ -7,6 +7,7 @@ import { buildRegistry, solve } from '../js/materials/solver.js';
 import { STARTER_PACK } from '../js/materials/starter.js';
 import { analyze, generatorOutput, proportionalMax, gearSpeed, encodeSetup, decodeSetup } from '../js/stress/calc.js';
 import { newGenerator } from '../js/stress/data.js';
+import { resolve as resolveModel } from '../js/materials/icons.js';
 
 const results = [];
 async function test(name, fn) {
@@ -206,6 +207,20 @@ await test('solver: tags resolve to a member', () => {
   const res = solve(reg, [{ id: 'minecraft:stick', count: 4 }], {});
   const raw = Object.fromEntries(res.raw.map((r) => [r.id, r.amount]));
   eq(raw['minecraft:oak_log'], 1);
+});
+
+await test('icon models: items are flat, blocks are cubes', () => {
+  const models = new Map([
+    ['minecraft:item/iron_ingot', { parent: 'minecraft:item/generated', textures: { layer0: 'minecraft:item/iron_ingot' } }],
+    ['minecraft:item/stone', { parent: 'minecraft:block/stone' }],
+    ['minecraft:block/stone', { parent: 'minecraft:block/cube_all', textures: { all: 'minecraft:block/stone' } }],
+    ['minecraft:item/oak_log', { parent: 'minecraft:block/oak_log' }],
+    ['minecraft:block/oak_log', { parent: 'block/cube_column', textures: { end: 'block/oak_log_top', side: 'block/oak_log' } }],
+    ['minecraft:block/cube_column', { parent: 'block/cube', textures: { particle: '#side', north: '#side', east: '#side', up: '#end' } }],
+  ]);
+  eq(resolveModel('minecraft:item/iron_ingot', models), { kind: 'flat', layers: ['minecraft:item/iron_ingot'] });
+  eq(resolveModel('minecraft:item/stone', models), { kind: 'cube', top: 'minecraft:block/stone', left: 'minecraft:block/stone', right: 'minecraft:block/stone' });
+  eq(resolveModel('minecraft:item/oak_log', models), { kind: 'cube', top: 'minecraft:block/oak_log_top', left: 'minecraft:block/oak_log', right: 'minecraft:block/oak_log' });
 });
 
 await test('stress: steam, windmill, water wheel outputs', () => {
