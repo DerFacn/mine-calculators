@@ -3,6 +3,20 @@
 All notable changes to this project are documented here.
 The project follows [Semantic Versioning](https://semver.org/). The current version is also in `web/js/version.js`.
 
+## [0.2.0] - 2026-12-13
+
+### Fixed
+- Blank page with `The requested module ... doesn't provide an export named` after deploying: JS and CSS were cached for an hour, so a browser or proxy could mix modules from different copies. They are now always revalidated (`Cache-Control: no-cache` with ETag), and security headers are applied to every response.
+- If the app still cannot start, the page now explains how to recover (hard reload, turning off "Cache Assets" in Nginx Proxy Manager) instead of staying empty.
+
+### Added
+- Item icons rendered from imported jars: the importer reads item and block models (including 1.21.4+ item definitions) and draws inventory-style icons: flat sprites for items, isometric cubes for blocks, biome tint for grass and leaves. Works for Minecraft and mods; no Mojang textures are shipped with the site.
+- Own SVG icon set for the interface.
+
+### Changed
+- Redesigned interface: no emoji, consistent control heights, aligned form grids and tables, metric footers on machine cards, segmented tabs and language switch, cleaner production steps (tags with a single option are folded into their item, inputs show the chosen item's icon), heat requirements as badges.
+- Oak is preferred when a tag allows any wood type.
+
 ## [0.1.0] - 2026-12-13
 
 First release.

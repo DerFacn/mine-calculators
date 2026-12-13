@@ -30,7 +30,7 @@ Everything runs in the browser. Mods, schematics and setups are read and stored 
 ### 🧮 Material calculator
 
 - Import recipe sources: the Minecraft client jar, mod jars (Create and most mods with JSON recipes), datapack zips. Supports 1.20 (`recipes/`) and 1.21+ (`recipe/`) layouts, item and tag formats, Create processing recipes (mixing, compacting, pressing, crushing, milling, cutting, deploying, item application, filling, splashing, haunting, mechanical crafting, **sequenced assembly** with loops and chances), fluids (mB) and heat requirements.
-- Item names (en_us / uk_ua) and icons are taken from the jars.
+- Item names (en_us / uk_ua) are taken from the jars, and inventory-style icons are rendered from the jars' item and block models (blocks as small 3D cubes). The site itself ships no Mojang textures: import the Minecraft client jar to get icons for vanilla items.
 - Import schematics: **Litematica** `.litematic`, **Create / vanilla structure** `.nbt`, **WorldEdit / Sponge** `.schem` (v2/v3). Blocks are converted into the items that place them (double slabs count twice, doors and beds once, wall torches become torches, Create encased shafts need a shaft and a casing, and so on).
 - Configurable production paths: for every item choose "base resource (gather it)" or any recipe that makes it. For example andesite can be mined, crafted from diorite + cobblestone, or compacted from flint + gravel + lava in Create. Choices are remembered.
 - Sensible defaults: ores, raw metals, logs, stone types and other natural resources are treated as gathered; loops like ingot ↔ block ↔ nugget are detected and avoided.
@@ -84,6 +84,10 @@ It is a static site: serve the `web/` folder with any web server, for example:
 ```bash
 python -m http.server 8080 --directory web
 ```
+
+### Caching and reverse proxies
+
+The app is made of JavaScript modules. Its nginx sends `Cache-Control: no-cache` for HTML, JS and CSS so browsers always revalidate them (cheap 304 responses). Do not enable **Cache Assets** for this host in Nginx Proxy Manager or any other proxy cache: a cache that mixes files from two versions breaks the page with errors like `doesn't provide an export named`. If that happens, turn the cache off and reload with Ctrl+F5.
 
 ### Updating
 
