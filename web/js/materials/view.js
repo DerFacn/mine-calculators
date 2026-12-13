@@ -1,9 +1,10 @@
-import { h, numInput, toast, copyText, dropZone, loadJSON, saveJSON, button, cardHead, notice } from '../dom.js';
+import { h, numInput, toast, copyText, dropZone, pickFiles, pickFolder, filterByAccept, loadJSON, saveJSON, button, cardHead, notice } from '../dom.js';
 import { t, tMaybe, fmt, lang } from '../i18n.js';
 import { icon } from '../ui-icons.js';
 import { listPacks, savePack, deletePack, importArchive } from './packs.js';
 import { buildRegistry, solve, humanize } from './solver.js';
 import { readSchematic } from './schematic.js';
+import { filesGuide } from './guide.js';
 
 const K_TARGETS = 'mc.materials.targets.v1';
 const K_PLAN = 'mc.materials.plan.v1';
@@ -86,7 +87,7 @@ function amountSub(id, n) {
   const st = Math.floor(whole / 64);
   const rest = whole % 64;
   const sh = whole / (27 * 64);
-  return t('mat.stacks', { s: fmt(st), r: fmt(rest) }) + (sh >= 1 ? ' · ' + t('mat.shulkers', { n: fmt(sh, 1) }) : '');
+  return (rest ? t('mat.stacks', { s: fmt(st), r: fmt(rest) }) : t('mat.stacksOnly', { s: fmt(st) })) + (sh >= 1 ? ' · ' + t('mat.shulkers', { n: fmt(sh, 1) }) : '');
 }
 
 function amountCell(id, n, strong = true) {
@@ -246,10 +247,20 @@ function calcTab() {
   );
 
   const extra = [];
-  if (res.leftovers.length) {
+  if (res.leftovers.length || res.byproducts.length) {
+    const chip = (id, value, sub) => h('span', { class: 'chip' }, itemIcon(id), h('b', null, value), nameOf(id), sub ? h('span', { class: 'muted' }, sub) : null);
     extra.push(h('section', { class: 'card' },
       cardHead(t('mat.leftovers'), 'package'),
-      h('div', { class: 'chips', style: { marginTop: 0 } }, res.leftovers.map((l) => h('span', { class: 'chip' }, itemIcon(l.id), h('b', null, fmt(l.amount, 2)), nameOf(l.id))))));
+      res.leftovers.length ? h('div', null,
+        h('p', { class: 'card-sub' }, t('mat.leftoversHint')),
+        h('div', { class: 'chips', style: { marginTop: 0 } }, res.leftovers.map((l) => chip(l.id, l.id.startsWith('fluid:') ? fmt(l.amount) + ' mB' : fmt(l.amount))))) : null,
+      res.byproducts.length ? h('div', { style: { marginTop: res.leftovers.length ? '16px' : 0 } },
+        h('div', { class: 'section-title' }, t('mat.byproducts')),
+        h('p', { class: 'card-sub' }, t('mat.byproductsHint')),
+        h('div', { class: 'chips', style: { marginTop: 0 } }, res.byproducts.map((b) => {
+          const e = Math.round(b.expected);
+          return e >= 1 ? chip(b.id, '≈' + fmt(e), t('mat.upTo', { n: fmt(b.max) })) : chip(b.id, '0–' + fmt(b.max));
+        }))) : null));
   }
   if (res.warnings.length) {
     extra.push(notice(h('div', null, res.warnings.slice(0, 5).map((w) => h('div', null, t(w.key, { a: nameOf(w.vars.a), b: nameOf(w.vars.b) })))), 'warn', 'alert'));
@@ -305,32 +316,41 @@ function schematicTab() {
       h('div', { class: 'table-wrap' }, h('table', null,
         h('thead', null, h('tr', null, h('th', null, t('mat.col.item')), h('th', { class: 'num' }, t('mat.col.amount')))),
         h('tbody', null, sc.items.map((i) => h('tr', null, h('td', null, itemCell(i.id)), amountCell(i.id, i.count)))))),
-      h('p', { class: 'small muted', style: { marginTop: '12px' } }, t('mat.sch.note'))));
+      h('p', { class: 'small muted', style: { marginTop: '12px' } }, t('mat.sch.note')),
+      h('details', { style: { marginTop: '12px' } },
+        h('summary', null, t('mat.sch.whereTitle')),
+        filesGuide(['schematics']))));
   }
   return h('div', { class: 'stack' }, ...parts);
 }
 
 /* ---------- packs tab ---------- */
 
-async function onArchives(files) {
+async function onArchives(all) {
+  const files = filterByAccept(all, '.jar,.zip');
   S.importErrors = [];
-  for (const f of files) {
-    S.importing = { name: f.name, done: 0, total: 1, phase: '' };
+  if (!files.length) { S.importErrors.push(t('mat.packs.noArchives')); rerender(); return; }
+  const label = (name, phase, i) => (files.length > 1 ? `${i + 1} / ${files.length} · ` : '') + t(phase === 'icons' ? 'mat.packs.icons' : 'mat.packs.importing', { name });
+  for (const [i, f] of files.entries()) {
+    S.importing = { label: label(f.name, '', i), done: 0, total: 1 };
     rerender();
     try {
+      const old = S.packs.filter((p) => !p.builtin && p.file === f.name);
       await importArchive(f, (done, total, phase = '') => {
-        S.importing = { name: f.name, done, total, phase };
+        S.importing = { label: label(f.name, phase, i), done, total };
         const bar = document.getElementById('import-bar');
         if (bar) bar.style.width = (100 * done / Math.max(1, total)) + '%';
-        const label = document.getElementById('import-label');
-        if (label) label.textContent = t(phase === 'icons' ? 'mat.packs.icons' : 'mat.packs.importing', { name: f.name });
+        const el = document.getElementById('import-label');
+        if (el) el.textContent = S.importing.label;
       });
+      // Importing the same file again replaces the earlier copy (e.g. to get icons).
+      for (const p of old) await deletePack(p.id);
     } catch (e) {
       S.importErrors.push(`${f.name}: ${e.message === 'empty' ? t('mat.packs.empty') : e.message}`);
     }
+    S.packs = await listPacks();
   }
   S.importing = null;
-  S.packs = await listPacks();
   rebuild();
   rerender();
 }
@@ -340,14 +360,18 @@ function packsTab() {
   return h('div', { class: 'stack' },
     h('section', { class: 'card' },
       imp ? h('div', null,
-        h('div', { id: 'import-label' }, t(imp.phase === 'icons' ? 'mat.packs.icons' : 'mat.packs.importing', { name: imp.name })),
+        h('div', { id: 'import-label' }, imp.label),
         h('div', { class: 'progress' }, h('div', { id: 'import-bar', style: { width: (100 * imp.done / Math.max(1, imp.total)) + '%' } })))
-        : dropZone('upload', t('mat.packs.drop'), t('mat.packs.formats'), '.jar,.zip', onArchives),
+        : h('div', null,
+          dropZone('upload', t('mat.packs.drop'), t('mat.packs.formats'), '.jar,.zip', onArchives),
+          h('div', { class: 'row', style: { marginTop: '12px' } },
+            button(t('mat.packs.pickFiles'), async () => { const f = await pickFiles('.jar,.zip'); if (f.length) onArchives(f); }, { ic: 'file' }),
+            button(t('mat.packs.pickFolder'), async () => { const f = await pickFolder(); if (f.length) onArchives(f); }, { ic: 'layers' }))),
       S.importErrors.map((e) => h('div', { style: { marginTop: '10px' } }, notice(e, 'bad', 'alert'))),
       h('p', { class: 'small muted', style: { marginTop: '12px' } }, t('mat.iconsHint')),
-      h('details', { style: { marginTop: '16px' } },
+      h('details', { style: { marginTop: '16px' }, open: S.packs.filter((p) => !p.builtin).length === 0 },
         h('summary', null, t('mat.packs.whereTitle')),
-        h('div', { class: 'prose' }, t('mat.packs.where').split('\n').map((p) => h('p', null, p))))),
+        filesGuide())),
     h('section', { class: 'card' },
       cardHead(t('mat.packs.list'), 'package', h('span', { class: 'muted small' }, t('mat.packs.total', { r: fmt(S.reg.stats.recipes), i: fmt(S.reg.stats.items) }))),
       h('div', { class: 'table-wrap' }, h('table', null,

@@ -37,18 +37,32 @@ export function toast(text, ms = 2200) {
   setTimeout(() => el.remove(), ms);
 }
 
+/** Number field with - / + buttons. Mouse wheel is ignored so pages scroll normally. */
 export function numInput(value, onChange, opts = {}) {
-  return h('input', {
-    type: 'number', value, min: opts.min ?? 0, max: opts.max, step: opts.step ?? 1,
-    onchange: (e) => {
-      let v = parseFloat(e.target.value);
-      if (!Number.isFinite(v)) v = opts.min ?? 0;
-      if (opts.min != null) v = Math.max(opts.min, v);
-      if (opts.max != null) v = Math.min(opts.max, v);
-      e.target.value = v;
-      onChange(v);
-    },
+  const min = opts.min ?? 0;
+  const step = typeof opts.step === 'number' ? opts.step : 1;
+  const clamp = (v) => {
+    if (!Number.isFinite(v)) v = min;
+    if (min != null) v = Math.max(min, v);
+    if (opts.max != null) v = Math.min(opts.max, v);
+    return v;
+  };
+  const input = h('input', {
+    type: 'number', value, min, max: opts.max, step: opts.step ?? 1, inputmode: 'decimal',
+    onchange: () => { const v = clamp(parseFloat(input.value)); input.value = v; onChange(v); },
   });
+  input.addEventListener('wheel', () => input.blur(), { passive: true });
+  const bump = (dir) => {
+    const cur = parseFloat(input.value) || 0;
+    // Step to the next whole multiple of `step`, so 2.5 + 1 gives 3.
+    const next = dir > 0 ? Math.floor(cur / step + 1e-9) * step + step : Math.ceil(cur / step - 1e-9) * step - step;
+    const v = clamp(Math.round(next * 1e6) / 1e6);
+    if (v === cur) return;
+    input.value = v;
+    onChange(v);
+  };
+  const stepBtn = (dir, name) => h('button', { type: 'button', class: 'step', tabindex: -1, 'aria-label': dir > 0 ? '+' : '-', onclick: (e) => { e.preventDefault(); bump(dir); } }, icon(name, 14));
+  return h('div', { class: 'num-input' }, stepBtn(-1, 'minus'), input, stepBtn(1, 'plus'));
 }
 
 export function field(label, control, cls) {
@@ -89,7 +103,40 @@ export function pickFiles(accept, multiple = true) {
   });
 }
 
-/** A drop zone that also opens a file picker on click. */
+/** Opens a folder picker and returns every file inside it (subfolders included). */
+export function pickFolder() {
+  return new Promise((resolve) => {
+    const input = h('input', { type: 'file', webkitdirectory: true, multiple: true });
+    input.addEventListener('change', () => resolve([...input.files]));
+    input.click();
+  });
+}
+
+/** Files from a drop, walking into dropped folders. */
+async function droppedFiles(dt) {
+  const entries = [...(dt?.items || [])].map((i) => i.webkitGetAsEntry?.()).filter(Boolean);
+  if (!entries.length) return [...(dt?.files || [])];
+  const out = [];
+  const walk = async (entry) => {
+    if (entry.isFile) { out.push(await new Promise((res, rej) => entry.file(res, rej))); return; }
+    const reader = entry.createReader();
+    for (;;) {
+      const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+      if (!batch.length) break;
+      for (const e of batch) await walk(e);
+    }
+  };
+  for (const e of entries) await walk(e);
+  return out;
+}
+
+/** Keeps files whose name ends with one of the extensions in `accept` (".jar,.zip"). */
+export function filterByAccept(files, accept) {
+  const exts = accept.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+  return files.filter((f) => exts.some((x) => f.name.toLowerCase().endsWith(x)));
+}
+
+/** A drop zone that also opens a file picker on click. Dropped folders are read too. */
 export function dropZone(iconName, title, hint, accept, onFiles) {
   const el = h('div', { class: 'drop', tabindex: 0, role: 'button' },
     h('div', { class: 'tile' }, icon(iconName, 24)),
@@ -100,10 +147,10 @@ export function dropZone(iconName, title, hint, accept, onFiles) {
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
   el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('over'); });
   el.addEventListener('dragleave', () => el.classList.remove('over'));
-  el.addEventListener('drop', (e) => {
+  el.addEventListener('drop', async (e) => {
     e.preventDefault();
     el.classList.remove('over');
-    const files = [...(e.dataTransfer?.files || [])];
+    const files = filterByAccept(await droppedFiles(e.dataTransfer), accept);
     if (files.length) onFiles(files);
   });
   return el;
