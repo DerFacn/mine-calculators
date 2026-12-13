@@ -1,0 +1,40 @@
+# Mine Calculators
+#
+#   Standalone (put it behind your own reverse proxy, e.g. Nginx Proxy Manager):
+#     docker compose up -d --build
+#
+#   With the bundled nginx reverse proxy (ports 80/443):
+#     docker compose --profile proxy up -d --build
+#
+# Settings live in .env (copy .env.example).
+name: mine-calculators
+
+services:
+  app:
+    build: .
+    image: mine-calculators:latest
+    container_name: mine-calculators
+    restart: unless-stopped
+    ports:
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  proxy:
+    image: nginx:1.27-alpine
+    container_name: mine-calculators-proxy
+    profiles: ["proxy"]
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      SERVER_NAME: ${SERVER_NAME:-_}
+    volumes:
+      - ./deploy/proxy/${PROXY_MODE:-http}.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./deploy/proxy/certs:/etc/nginx/certs:ro

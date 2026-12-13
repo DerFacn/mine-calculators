@@ -1,0 +1,6 @@
+.git
+.env
+deploy/proxy
+web/tests
+*.md
+web/_local

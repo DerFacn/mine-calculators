@@ -1,0 +1,16 @@
+# Optional override: attach the app to an existing Nginx Proxy Manager network
+# instead of publishing a port on the host.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.npm.yml up -d --build
+#
+# Then in NPM add a Proxy Host that forwards to  mine-calculators:8080
+services:
+  app:
+    ports: !reset []
+    networks:
+      - npm
+
+networks:
+  npm:
+    external: true
+    name: ${NPM_NETWORK:-npm_default}
