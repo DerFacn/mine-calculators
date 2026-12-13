@@ -1,4 +1,5 @@
 // Tiny DOM helpers. No framework on purpose: the whole app is static files.
+import { icon } from './ui-icons.js';
 
 const PROPS = new Set(['value', 'checked', 'selected', 'disabled', 'multiple', 'indeterminate']);
 
@@ -31,7 +32,7 @@ export function append(el, children) {
 export function clear(el) { el.replaceChildren(); return el; }
 
 export function toast(text, ms = 2200) {
-  const el = h('div', { class: 'toast', role: 'status' }, text);
+  const el = h('div', { class: 'toast', role: 'status' }, icon('check', 16), text);
   document.body.append(el);
   setTimeout(() => el.remove(), ms);
 }
@@ -39,7 +40,6 @@ export function toast(text, ms = 2200) {
 export function numInput(value, onChange, opts = {}) {
   return h('input', {
     type: 'number', value, min: opts.min ?? 0, max: opts.max, step: opts.step ?? 1,
-    style: opts.width ? { width: opts.width } : null,
     onchange: (e) => {
       let v = parseFloat(e.target.value);
       if (!Number.isFinite(v)) v = opts.min ?? 0;
@@ -51,8 +51,24 @@ export function numInput(value, onChange, opts = {}) {
   });
 }
 
-export function field(label, control) {
-  return h('label', { class: 'field' }, h('span', null, label), control);
+export function field(label, control, cls) {
+  return h('label', { class: 'field' + (cls ? ' ' + cls : '') }, h('span', null, label), control);
+}
+
+/** Button with an optional leading icon. */
+export function button(label, onclick, { ic, cls = '', title } = {}) {
+  return h('button', { type: 'button', class: 'btn ' + cls, onclick, title: title || (label ? null : undefined), 'aria-label': label ? null : title },
+    ic ? icon(ic, 16) : null, label || null);
+}
+
+export function cardHead(title, ic, ...actions) {
+  return h('div', { class: 'card-head' },
+    h('div', { class: 'title' }, ic ? icon(ic, 18) : null, h('h2', null, title)),
+    actions.length ? h('div', { class: 'actions' }, actions) : null);
+}
+
+export function notice(text, kind = '', ic = 'info') {
+  return h('div', { class: 'notice ' + kind }, icon(ic, 16), h('div', null, text));
 }
 
 export function copyText(text) {
@@ -74,8 +90,11 @@ export function pickFiles(accept, multiple = true) {
 }
 
 /** A drop zone that also opens a file picker on click. */
-export function dropZone(content, accept, onFiles) {
-  const el = h('div', { class: 'drop', tabindex: 0, role: 'button' }, content);
+export function dropZone(iconName, title, hint, accept, onFiles) {
+  const el = h('div', { class: 'drop', tabindex: 0, role: 'button' },
+    h('div', { class: 'tile' }, icon(iconName, 24)),
+    h('strong', null, title),
+    h('div', { class: 'small' }, hint));
   const open = async () => { const f = await pickFiles(accept); if (f.length) onFiles(f); };
   el.addEventListener('click', open);
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
