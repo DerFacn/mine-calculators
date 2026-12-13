@@ -279,7 +279,8 @@ export function createPlanner(reg, overrides = {}) {
  * @param reg registry
  * @param targets [{ id, count }]
  * @param overrides { [id]: choice }
- * @returns { raw: [{id, amount}], steps: [...], leftovers: [{id, amount}], warnings: [] }
+ * @returns { raw: [{id, amount}], steps: [...], leftovers: [{id, amount}] (whole items),
+ *            byproducts: [{id, expected, max}] (outputs that depend on chance), warnings: [] }
  */
 export function solve(reg, targets, overrides = {}) {
   const planner = createPlanner(reg, overrides);
@@ -329,6 +330,7 @@ export function solve(reg, targets, overrides = {}) {
   const demand = new Map();
   const surplus = new Map();
   const raw = new Map();
+  const maybe = new Map();
   const steps = [];
   const add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
   for (const t of targets) add(demand, t.id, t.count);
@@ -354,11 +356,27 @@ export function solve(reg, targets, overrides = {}) {
     const y = yieldOf(r, id);
     const crafts = Math.ceil(d / y - 1e-9);
     steps.push({ kind: 'recipe', id, recipe: r, crafts, amount: d });
+    // Guaranteed outputs give whole items that later steps can use. Outputs with a
+    // chance (crushing extras, sequenced assembly junk) only count as possible by-products.
+    const outs = new Map();
     for (const o of r.outputs) {
-      const produced = crafts * o.count * (o.chance ?? 1);
-      if (o.id === id) add(surplus, id, produced - d);
-      else add(surplus, o.id, produced);
-      d = o.id === id ? 0 : d;
+      const e = outs.get(o.id) || { g: 0, exp: 0, max: 0 };
+      if (o.chance == null || o.chance >= 1) e.g += crafts * o.count;
+      else { e.exp += crafts * o.count * o.chance; e.max += crafts * o.count; }
+      outs.set(o.id, e);
+    }
+    for (const [oid, e] of outs) {
+      const need = oid === id ? d : 0;
+      const sure = Math.max(0, e.g - need);
+      if (sure > 0) add(surplus, oid, sure);
+      const short = Math.max(0, need - e.g); // the part of the demand covered by luck
+      const exp = Math.max(0, e.exp - short);
+      const max = Math.max(0, e.max - short);
+      if (max > 0) {
+        const m = maybe.get(oid) || { expected: 0, max: 0 };
+        m.expected += exp; m.max += max;
+        maybe.set(oid, m);
+      }
     }
     for (const inp of r.inputs) {
       const need = crafts * inp.count;
@@ -372,5 +390,7 @@ export function solve(reg, targets, overrides = {}) {
   steps.sort((a, b) => pos.get(a.id) - pos.get(b.id));
 
   const toList = (m) => [...m.entries()].filter(([, v]) => v > 1e-6).map(([id, amount]) => ({ id, amount })).sort((a, b) => b.amount - a.amount);
-  return { raw: toList(raw), steps, leftovers: toList(surplus), warnings };
+  const byproducts = [...maybe.entries()].map(([id, m]) => ({ id, expected: m.expected, max: Math.floor(m.max + 1e-9) }))
+    .filter((b) => b.max > 0).sort((a, b) => b.expected - a.expected);
+  return { raw: toList(raw), steps, leftovers: toList(surplus), byproducts, warnings };
 }
