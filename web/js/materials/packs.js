@@ -2,6 +2,7 @@
 import { openZip } from './binary.js';
 import { parseRecipe } from './recipes.js';
 import { STARTER_PACK } from './starter.js';
+import { buildIcons } from './icons.js';
 
 const DB = 'mine-calculators';
 const STORE = 'packs';
@@ -67,7 +68,7 @@ function stripJsonComments(text) {
 /**
  * Imports a mod .jar, a datapack/resourcepack .zip or the Minecraft client .jar.
  * @param {File} file
- * @param {(done:number,total:number)=>void} onProgress
+ * @param {(done:number,total:number,phase?:string)=>void} onProgress
  */
 export async function importArchive(file, onProgress = () => {}) {
   const zip = openZip(await file.arrayBuffer());
@@ -137,6 +138,12 @@ export async function importArchive(file, onProgress = () => {}) {
   }
 
   for (const [id, url] of Object.entries(blockIcons)) if (!pack.icons[id]) pack.icons[id] = url;
+  // Proper inventory icons rendered from item models (blocks as small cubes).
+  try {
+    Object.assign(pack.icons, await buildIcons(zip, (d, t) => onProgress(d, t, 'icons')));
+  } catch (err) {
+    console.warn('icon rendering failed', err);
+  }
   if (meta?.name) pack.name = meta.version ? `${meta.name} ${meta.version}` : meta.name;
   pack.stats = {
     recipes: pack.recipes.length,

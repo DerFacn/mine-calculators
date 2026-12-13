@@ -93,7 +93,8 @@ export function buildRegistry(packs) {
     tagMemo.set(tag, out);
     return out;
   }
-  const score = (id) => (isBaseByDefault(id) ? 0 : 4) + (id.startsWith('minecraft:') ? 0 : 2) - (byOutput.has(id) ? 1 : 0);
+  // Oak is the game's "default" wood, so prefer it among equal choices.
+  const score = (id) => (isBaseByDefault(id) ? 0 : 4) + (id.startsWith('minecraft:') ? 0 : 2) - (byOutput.has(id) ? 1 : 0) - (/:(stripped_)?oak_/.test(id) ? 0.5 : 0);
 
   let pathIndex = null;
   function guessTagMembers(tag) {
