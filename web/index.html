@@ -5,21 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mine Calculators</title>
   <meta name="description" content="Create stress (SU) and material calculators for Minecraft. Runs fully in your browser.">
+  <meta name="theme-color" content="#121417">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/boot.js" defer></script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#/">
-      <img src="favicon.svg" alt="" width="28" height="28">
-      <span>Mine Calculators</span>
-    </a>
-    <nav class="nav" id="nav"></nav>
-    <div class="lang" id="lang"></div>
+    <div class="topbar-inner">
+      <a class="brand" href="#/">
+        <img src="favicon.svg" alt="" width="26" height="26">
+        <span>Mine Calculators</span>
+      </a>
+      <nav class="nav" id="nav"></nav>
+      <div class="segmented" id="lang"></div>
+    </div>
   </header>
   <main id="main" class="container"></main>
-  <footer class="footer" id="footer"></footer>
+  <footer class="footer"><div class="footer-inner" id="footer"></div></footer>
   <noscript><p class="container">This site needs JavaScript. / Для роботи сайту потрібен JavaScript.</p></noscript>
 </body>
 </html>

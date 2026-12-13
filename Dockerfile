@@ -9,6 +9,7 @@ LABEL org.opencontainers.image.title="Mine Calculators" \
       org.opencontainers.image.licenses="LicenseRef-Mine-Calculators-1.0"
 
 COPY deploy/app/nginx.conf /etc/nginx/conf.d/default.conf
+COPY deploy/app/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY web/ /usr/share/nginx/html/
 
 EXPOSE 8080
