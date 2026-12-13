@@ -13,7 +13,7 @@ Everything runs in the browser. Mods, schematics and setups are read and stored 
 
 ## Features
 
-### ⚙️ Stress (SU) calculator
+### Stress (SU) calculator
 
 - Sources: steam engines on a boiler (engine count + boiler level, up to 18), windmills (by sail count), water wheels, large water wheels, hand cranks, creative motor, or simply "I have N SU".
 - Consumers: presses, mixers, millstones, crushing wheels, saws, drills, deployers, fans, crafters, arms, pumps, bearings, pistons, pulleys, turntables, ejectors, cuckoo clocks, plus custom machines with your own SU/RPM value.
@@ -27,15 +27,29 @@ Everything runs in the browser. Mods, schematics and setups are read and stored 
 - How many more of each machine fit at its current RPM.
 - All stress values are editable (servers can change Create's config). Share a setup as a link or export it as JSON.
 
-### 🧮 Material calculator
+### Material calculator
 
-- Import recipe sources: the Minecraft client jar, mod jars (Create and most mods with JSON recipes), datapack zips. Supports 1.20 (`recipes/`) and 1.21+ (`recipe/`) layouts, item and tag formats, Create processing recipes (mixing, compacting, pressing, crushing, milling, cutting, deploying, item application, filling, splashing, haunting, mechanical crafting, **sequenced assembly** with loops and chances), fluids (mB) and heat requirements.
+- Import recipe sources one by one or as a whole folder (e.g. your `mods` folder): the Minecraft client jar, mod jars (Create and most mods with JSON recipes), datapack zips. Supports 1.20 (`recipes/`) and 1.21+ (`recipe/`) layouts, item and tag formats, Create processing recipes (mixing, compacting, pressing, crushing, milling, cutting, deploying, item application, filling, splashing, haunting, mechanical crafting, **sequenced assembly** with loops and chances), fluids (mB) and heat requirements.
 - Item names (en_us / uk_ua) are taken from the jars, and inventory-style icons are rendered from the jars' item and block models (blocks as small 3D cubes). The site itself ships no Mojang textures: import the Minecraft client jar to get icons for vanilla items.
 - Import schematics: **Litematica** `.litematic`, **Create / vanilla structure** `.nbt`, **WorldEdit / Sponge** `.schem` (v2/v3). Blocks are converted into the items that place them (double slabs count twice, doors and beds once, wall torches become torches, Create encased shafts need a shaft and a casing, and so on).
 - Configurable production paths: for every item choose "base resource (gather it)" or any recipe that makes it. For example andesite can be mined, crafted from diorite + cobblestone, or compacted from flint + gravel + lava in Create. Choices are remembered.
 - Sensible defaults: ores, raw metals, logs, stone types and other natural resources are treated as gathered; loops like ingot ↔ block ↔ nugget are detected and avoided.
-- Shows base resources (with stacks and shulker boxes), production steps in build order with the number of runs, and leftovers / by-products.
+- Shows base resources (with stacks and shulker boxes), production steps in build order with the number of runs, whole leftover items (e.g. 6 extra shafts, since a craft makes 8), and chance-based by-products separately with their usual and maximum amounts.
 - A small built-in demo pack works without importing anything.
+
+### Where to find the files
+
+The site has a built-in guide with copyable paths (Windows / macOS / Linux) for the official launcher, Prism Launcher / MultiMC, CurseForge and Modrinth App. On Windows, for example:
+
+| What | Prism Launcher | Official launcher |
+| --- | --- | --- |
+| Minecraft jar (recipes, vanilla icons) | `%APPDATA%\PrismLauncher\libraries\com\mojang\minecraft\<version>\minecraft-<version>-client.jar` | `%APPDATA%\.minecraft\versions\<version>\<version>.jar` |
+| Mods | `%APPDATA%\PrismLauncher\instances\<instance>\minecraft\mods` | `%APPDATA%\.minecraft\mods` |
+| Mods installed by AutoModpack | `%APPDATA%\PrismLauncher\instances\<instance>\minecraft\automodpack\modpacks\<server>\mods` | |
+| NeoForge (common `c:` tags) | `%APPDATA%\PrismLauncher\libraries\net\neoforged\neoforge\<version>\neoforge-<version>-universal.jar` | |
+| Schematics | `%APPDATA%\PrismLauncher\instances\<instance>\minecraft\schematics` | `%APPDATA%\.minecraft\schematics` |
+
+The Minecraft jar contains only English names, so vanilla items show in English in the Ukrainian UI; most mods ship their own Ukrainian names.
 
 ---
 

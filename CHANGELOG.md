@@ -3,6 +3,18 @@
 All notable changes to this project are documented here.
 The project follows [Semantic Versioning](https://semver.org/). The current version is also in `web/js/version.js`.
 
+## [0.3.0] - 2026-12-13
+
+### Added
+- Guide "Where to find these files?" with default paths for the official launcher, Prism Launcher / MultiMC (including AutoModpack and the NeoForge jar with `c:` tags), CurseForge and Modrinth App on Windows, macOS and Linux, with copy buttons. The schematic tab has its own short version.
+- Import a whole folder (e.g. `mods`): a "Choose a folder" button, and dropped folders are read too. Non-archive files are skipped, and the progress shows "file N of M".
+
+### Changed
+- Leftovers are now whole items that really remain after crafting. Outputs that depend on chance (crushing extras, failed sequenced assembly, experience nuggets) are listed separately as possible by-products with the usual and maximum amount, and are no longer used to cover other steps.
+- Importing the same file again replaces the earlier copy instead of adding a duplicate.
+- Own styles for number fields (with - / + buttons, no native spinners, mouse wheel no longer changes values), checkboxes and search.
+- "64" is shown as "1 st" instead of "1 st + 0".
+
 ## [0.2.0] - 2026-12-13
 
 ### Fixed
