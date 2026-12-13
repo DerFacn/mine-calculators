@@ -1,0 +1,54 @@
+Mine Calculators License
+Version 1.0
+
+Copyright (c) 2026 DerFacn and contributors
+
+The software in this repository ("Mine Calculators", the "Software") was
+designed by DerFacn and written by Claude (an AI model by Anthropic) following
+DerFacn's instructions and ideas.
+
+1. Permission to use
+   You may use, copy, modify, run, host and share the Software, in source or
+   compiled form, free of charge, subject to the conditions below.
+
+2. Attribution
+   Any copy, fork, modification, redistribution or public deployment of the
+   Software, in whole or in substantial part, must keep this license and must
+   clearly credit the original project, including a visible link to its source:
+       https://github.com/DerFacn/mine-calculators
+   For a hosted deployment, a link in the page footer or an "About" page is
+   enough.
+
+3. Non-commercial
+   You may not sell the Software or any work based on it, nor use it as part of
+   a product or service whose main purpose is to make money (for example: a
+   paid service, a paywalled feature, or a site built mainly around paid ads).
+   Running it for yourself, your friends, your community or your game server,
+   including a server that accepts voluntary donations to cover its costs, is
+   allowed. If you want to use it commercially, ask the copyright holder for
+   written permission first.
+
+4. Contributions
+   Contributions are welcome. By submitting a contribution (a pull request,
+   patch, issue with code, translation or similar) to the original project you
+   agree that it is licensed under this same license and may be included in
+   the Software.
+
+5. Derivative works
+   Modified versions must be distributed under this same license and must
+   state that they were changed from the original.
+
+6. No warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+7. Third-party content
+   Minecraft is a trademark of Mojang Studios / Microsoft. Create is a mod by
+   the Create team. This project is not affiliated with or endorsed by them.
+   Game and mod files that users import into the Software stay on the user's
+   device and remain under their own licenses; this license does not cover them.

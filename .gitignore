@@ -1,0 +1,10 @@
+.env
+deploy/proxy/certs/*
+!deploy/proxy/certs/.gitkeep
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+.claude/
+web/_local/
